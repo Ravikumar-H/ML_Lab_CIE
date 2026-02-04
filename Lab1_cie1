@@ -1,0 +1,63 @@
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.datasets import fetch_california_housing
+
+# Step 1: Load the California Housing dataset
+data = fetch_california_housing(as_frame=True)
+housing_df = data.frame
+
+# Select numerical features
+numerical_features = housing_df.select_dtypes(include=[np.number]).columns
+
+# Step 2: KDE plots for numerical features (instead of histograms)
+plt.figure(figsize=(15, 10))
+for i, feature in enumerate(numerical_features):
+    plt.subplot(3, 3, i + 1)
+    sns.kdeplot(housing_df[feature], fill=True)
+    plt.title(f'KDE Plot of {feature}')
+plt.tight_layout()
+plt.show()
+
+# Step 3: Violin plots for numerical features (instead of box plots)
+plt.figure(figsize=(15, 10))
+for i, feature in enumerate(numerical_features):
+    plt.subplot(3, 3, i + 1)
+    sns.violinplot(y=housing_df[feature], inner='quartile')
+    plt.title(f'Violin Plot of {feature}')
+plt.tight_layout()
+plt.show()
+
+# Step 4: Identify outliers using the IQR method
+print("Outliers Detection using IQR Method:")
+outliers_summary = {}
+
+for feature in numerical_features:
+    Q1 = housing_df[feature].quantile(0.25)
+    Q3 = housing_df[feature].quantile(0.75)
+    IQR = Q3 - Q1
+
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    outliers = housing_df[
+        (housing_df[feature] < lower_bound) |
+        (housing_df[feature] > upper_bound)
+    ]
+
+    outliers_summary[feature] = len(outliers)
+    print(f"{feature}: {len(outliers)} outliers")
+
+# Step 5: ECDF plots for numerical features (additional visualization)
+plt.figure(figsize=(15, 10))
+for i, feature in enumerate(numerical_features):
+    plt.subplot(3, 3, i + 1)
+    sns.ecdfplot(housing_df[feature])
+    plt.title(f'ECDF of {feature}')
+plt.tight_layout()
+plt.show()
+
+# Step 6: Dataset summary
+print("\nDataset Summary:")
+print(housing_df.describe())
